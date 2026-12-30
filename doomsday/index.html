@@ -43,6 +43,18 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,60px);lin
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font:700 13px var(--body);padding:6px 13px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--fg);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tools{display:flex;gap:8px;flex:1 1 100%;min-width:0}
+.tools input{flex:1;min-width:0;font:500 16px var(--body);padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--fg)}
+.tools input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.panel{flex:1 1 100%;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg>span{flex:1 0 100%;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font:500 11px var(--body);padding:2px 8px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--muted);cursor:pointer}
+.tag[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tag:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.empty{margin:28px 0;text-align:center;color:var(--muted)}
+.lane[hidden],.col[hidden]{display:none}
 .chip:focus-visible,.tile input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 .tree{margin-top:34px;--lx:50%}
@@ -104,12 +116,14 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,60px);lin
 
 <div class="bar">
   <div class="prog"><span id="count">0 of 0 watched</span><div class="track"><div class="fill" id="fill"></div></div></div>
-  <div class="chips" role="group" aria-label="Filter titles">
-    <button class="chip" data-f="all" aria-pressed="true">All titles</button>
-    <button class="chip" data-f="core" aria-pressed="false">Essential only</button>
-    <button class="chip" data-f="todo" aria-pressed="false">Not watched</button>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search title, year or tag" aria-label="Search titles" autocomplete="off">
+    <button class="chip" id="toggle" aria-expanded="false" aria-controls="panel">Filters</button>
   </div>
+  <div class="panel" id="panel" hidden></div>
 </div>
+
+<p class="empty" id="empty" hidden>No titles match. Try another word or clear the filters.</p>
 
 <div class="tree" id="tree"></div>
 
@@ -249,21 +263,63 @@ html+=fork(false)+'<div class="branches">'+COLS.map(function(s){return block(s,"
 html+='<section class="crown" id="s-crown"><div class="line"></div><div class="crownbox"><small>The finish line</small><h2>Avengers: Secret Wars</h2><p>In theaters December 17, 2027. The finale of the Multiverse Saga.</p></div></section>';
 document.getElementById("tree").innerHTML=html;
 
+var CHAR=["Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Spider-Man", "Guardians", "Black Panther", "Doctor Strange", "Ant-Man", "X-Men", "Deadpool", "Fantastic Four", "New Avengers"],STORY=["Doom setup", "Multiverse", "Infinity Stones", "Cosmic", "Magic", "Street-level", "Animated"];
+var TAGS={"Iron Man": ["Iron Man"], "The Incredible Hulk": ["Hulk"], "Iron Man 2": ["Iron Man"], "Thor": ["Thor"], "Captain America: The First Avenger": ["Captain America", "Infinity Stones"], "The Avengers": ["Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Infinity Stones"], "Iron Man 3": ["Iron Man"], "Thor: The Dark World": ["Thor", "Infinity Stones"], "Captain America: The Winter Soldier": ["Captain America"], "Guardians of the Galaxy": ["Guardians", "Cosmic", "Infinity Stones"], "Avengers: Age of Ultron": ["Avengers", "Infinity Stones"], "Ant-Man": ["Ant-Man"], "Captain America: Civil War": ["Captain America", "Iron Man", "Avengers", "Spider-Man", "Black Panther"], "Doctor Strange": ["Doctor Strange", "Magic", "Infinity Stones"], "Guardians of the Galaxy Vol. 2": ["Guardians", "Cosmic"], "Spider-Man: Homecoming": ["Spider-Man", "Iron Man"], "Thor: Ragnarok": ["Thor", "Hulk", "Cosmic"], "Black Panther": ["Black Panther"], "Avengers: Infinity War": ["Avengers", "Guardians", "Infinity Stones", "Cosmic"], "Ant-Man and the Wasp": ["Ant-Man"], "Captain Marvel": ["Cosmic"], "Avengers: Endgame": ["Avengers", "Infinity Stones", "Multiverse", "Doom setup"], "Spider-Man: Far From Home": ["Spider-Man"], "WandaVision": ["Magic", "Multiverse"], "Loki, Season 1": ["Multiverse"], "What If...? Season 1": ["Multiverse", "Animated"], "Spider-Man: No Way Home": ["Spider-Man", "Doctor Strange", "Multiverse"], "Doctor Strange in the Multiverse of Madness": ["Doctor Strange", "Multiverse", "Magic", "Doom setup"], "Loki, Season 2": ["Multiverse", "Doom setup"], "Agatha All Along": ["Magic"], "What If...? Seasons 2 and 3": ["Multiverse", "Animated"], "Spider-Man: Brand New Day": ["Spider-Man", "Street-level"], "X-Men": ["X-Men", "Doom setup"], "X2: X-Men United": ["X-Men", "Doom setup"], "X-Men: The Last Stand": ["X-Men"], "X-Men Origins: Wolverine": ["X-Men", "Deadpool"], "X-Men: First Class": ["X-Men"], "The Wolverine": ["X-Men"], "X-Men: Days of Future Past": ["X-Men", "Multiverse"], "Deadpool": ["Deadpool", "X-Men"], "X-Men: Apocalypse": ["X-Men"], "Logan": ["X-Men"], "Deadpool 2": ["Deadpool", "X-Men"], "Dark Phoenix": ["X-Men"], "The New Mutants": ["X-Men"], "X-Men: The Animated Series": ["X-Men", "Animated"], "X-Men '97": ["X-Men", "Animated"], "Deadpool & Wolverine": ["Deadpool", "X-Men", "Multiverse"], "Shang-Chi and the Legend of the Ten Rings": ["Magic"], "Eternals": ["Cosmic"], "Thor: Love and Thunder": ["Thor", "Guardians", "Cosmic"], "Guardians of the Galaxy Holiday Special": ["Guardians"], "Ant-Man and the Wasp: Quantumania": ["Ant-Man", "Multiverse"], "Guardians of the Galaxy Vol. 3": ["Guardians", "Cosmic"], "The Marvels": ["Cosmic", "X-Men"], "The Fantastic Four: First Steps": ["Fantastic Four", "Doom setup"], "The Falcon and the Winter Soldier": ["Captain America"], "Black Widow": ["New Avengers"], "Hawkeye": ["Street-level"], "Moon Knight": ["Magic"], "Ms. Marvel": ["X-Men"], "She-Hulk: Attorney at Law": ["Hulk", "Street-level"], "Werewolf by Night": ["Magic"], "Black Panther: Wakanda Forever": ["Black Panther"], "Secret Invasion": ["Cosmic"], "Echo": ["Street-level"], "Captain America: Brave New World": ["Captain America", "Hulk"], "Daredevil: Born Again, Season 1": ["Street-level"], "Thunderbolts*": ["New Avengers", "Doom setup"], "Ironheart": ["Black Panther", "Magic"], "Eyes of Wakanda": ["Black Panther", "Animated"], "Wonder Man": [], "Daredevil: Born Again, Season 2": ["Street-level"], "Daredevil: Born Again, Season 3": ["Street-level"], "Avengers: Doomsday": ["Avengers", "New Avengers", "Fantastic Four", "X-Men", "Multiverse", "Doom setup"], "Your Friendly Neighborhood Spider-Man, Season 1": ["Spider-Man", "Animated"], "Your Friendly Neighborhood Spider-Man, Season 2": ["Spider-Man", "Animated"], "Marvel Zombies: The Winter Soldier": ["Animated", "Multiverse"]};
 var tiles=[].slice.call(document.querySelectorAll(".tile"));
 var grps=[].slice.call(document.querySelectorAll(".grp"));
-var filter="all";
+var secs=[].slice.call(document.querySelectorAll(".lane,.col"));
+var links_=[].slice.call(document.querySelectorAll(".link"));
+var q=document.getElementById("q"),panel=document.getElementById("panel"),toggle=document.getElementById("toggle");
+var F={status:"all",type:"all",core:false,tags:{}};
+tiles.forEach(function(r){
+  var t=TAGS[r.dataset.key]||[];
+  r._tags=t;
+  r._type=/\bSeries\b/.test(r.querySelector(".meta").textContent)?"series":"film";
+  r._text=norm(r.dataset.key+" "+r.querySelector(".meta").textContent+" "+r.querySelector(".note").textContent+" "+t.join(" "));
+  if(t.length){
+    var box=document.createElement("div");box.className="tags";
+    box.innerHTML=t.map(function(x){return '<button type="button" class="tag" data-tag="'+x+'">'+x+'</button>'}).join("");
+    r.appendChild(box);
+  }
+});
+function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function btn(attr,val,label){return '<button type="button" class="chip" '+attr+'="'+val+'">'+label+'</button>'}
+function count(t){return tiles.filter(function(r){return r._tags.indexOf(t)>-1}).length}
+function group(name,list){return '<div class="fg"><span>'+name+'</span>'+list.map(function(t){return btn("data-tag",t,t+" ("+count(t)+")")}).join("")+'</div>'}
+panel.innerHTML='<div class="fg"><span>Show</span>'+btn("data-status","all","All")+btn("data-status","todo","Not watched")+btn("data-status","seen","Watched")+btn("data-core","1","Essential only")+'</div>'+
+  '<div class="fg"><span>Type</span>'+btn("data-type","all","Films and series")+btn("data-type","film","Films")+btn("data-type","series","Series")+'</div>'+
+  group("Characters and teams",CHAR)+group("Storyline",STORY)+
+  '<div class="fg">'+btn("data-clear","1","Clear all filters")+'</div>';
 function refresh(){
-  var n=0;
+  var n=0,shown=0;
+  var words=norm(q.value).split(" ").filter(Boolean);
+  var picked=Object.keys(F.tags);
   tiles.forEach(function(r){
     var d=!!done[r.dataset.key];
     if(d)n++;
     r.classList.toggle("done",d);
     r.querySelector("input").checked=d;
-    r.hidden=!(filter==="all"||(filter==="core"&&r.dataset.core==="1")||(filter==="todo"&&!d));
+    var ok=(F.status==="all"||(F.status==="seen")===d)&&
+      (F.type==="all"||F.type===r._type)&&
+      (!F.core||r.dataset.core==="1")&&
+      (!picked.length||picked.some(function(t){return r._tags.indexOf(t)>-1}))&&
+      words.every(function(w){return r._text.indexOf(w)>-1});
+    r.hidden=!ok;
+    if(ok)shown++;
   });
   grps.forEach(function(g){g.hidden=!g.querySelector(".tile:not([hidden])")});
-  document.getElementById("count").textContent=n+" of "+tiles.length+" watched";
+  secs.forEach(function(s){s.hidden=!s.querySelector(".tile:not([hidden])")});
+  var active=picked.length+(F.status!=="all")+(F.type!=="all")+(F.core?1:0);
+  var filtering=active>0||words.length>0;
+  links_.forEach(function(l){l.style.display=filtering?"none":""});
+  document.getElementById("empty").hidden=shown>0;
+  toggle.textContent=active?"Filters ("+active+")":"Filters";
+  document.getElementById("count").textContent=n+" of "+tiles.length+" watched"+(filtering?" · "+shown+" shown":"");
   document.getElementById("fill").style.width=(tiles.length?n/tiles.length*100:0)+"%";
+  [].slice.call(document.querySelectorAll("[data-tag],[data-status],[data-type],button[data-core]")).forEach(function(b){
+    var on=b.dataset.tag?!!F.tags[b.dataset.tag]:b.dataset.status?F.status===b.dataset.status:b.dataset.type?F.type===b.dataset.type:F.core;
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
 }
 tiles.forEach(function(r){
   r.querySelector("input").addEventListener("change",function(e){
@@ -271,13 +327,19 @@ tiles.forEach(function(r){
     save();refresh();
   });
 });
-[].slice.call(document.querySelectorAll(".chip")).forEach(function(b){
-  b.addEventListener("click",function(){
-    filter=b.dataset.f;
-    [].slice.call(document.querySelectorAll(".chip")).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
-    refresh();
-  });
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b===toggle){panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));return}
+  var d=b.dataset;
+  if(d.tag){if(F.tags[d.tag])delete F.tags[d.tag];else F.tags[d.tag]=1}
+  else if(d.status)F.status=d.status;
+  else if(d.type)F.type=d.type;
+  else if(d.core)F.core=!F.core;
+  else if(d.clear){F={status:"all",type:"all",core:false,tags:{}};q.value=""}
+  else return;
+  refresh();
 });
+q.addEventListener("input",refresh);
 refresh();
 </script>
 
