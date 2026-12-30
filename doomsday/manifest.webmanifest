@@ -1,7 +1,7 @@
 {
-  "name": "Road to Doomsday",
-  "short_name": "Doomsday",
-  "description": "MCU watch order leading to Avengers: Doomsday",
+  "name": "Road to Secret Wars",
+  "short_name": "Secret Wars",
+  "description": "MCU watch order leading to Avengers: Secret Wars",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

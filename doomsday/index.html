@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Road to Doomsday</title>
-<meta name="description" content="A skill-tree watch order for the Marvel Cinematic Universe leading to Avengers: Doomsday, including the full X-Men series.">
+<title>Road to Secret Wars</title>
+<meta name="description" content="A skill-tree watch order for the Marvel Cinematic Universe leading to Avengers: Secret Wars, including the full X-Men series.">
 <meta name="theme-color" content="#0e1318">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Doomsday">
+<meta name="apple-mobile-web-app-title" content="Secret Wars">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -18,7 +18,7 @@
 <body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: a skill tree read top to bottom. A centered trunk of nodes forks into four colored branch columns, then every branch merges into the gold Doomsday node. Lines run behind the nodes. On phones the branches stack and each bough sits on the left edge. */
+/* Layout: a skill tree read top to bottom. A centered trunk of nodes forks into four colored branch columns, then every branch merges into the gold Secret Wars node. Lines run behind the nodes. On phones the branches stack and each bough sits on the left edge. */
 :root{
   --bg:#f3f5f7; --panel:#ffffff; --edge:#d6dde3; --fg:#141a21; --muted:#56636f;
   --bark:#946428; --multi:#6a47c0; --mut:#b83232; --cosmic:#0f7d8e; --team:#3a8219; --gold:#f0b429; --ink:#ffffff;
@@ -99,8 +99,8 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,60px);lin
 </style>
 
 <div class="wrap">
-<h1>Road to Doomsday</h1>
-<p class="lede">Every MCU title as a skill tree. Start at the top, follow the trunk in release order, then pick any of the four branches. They all meet at Avengers: Doomsday.</p>
+<h1>Road to Secret Wars</h1>
+<p class="lede">Every MCU title as a skill tree. Start at the top, follow the trunk in release order, then pick any of the four branches. They meet at Avengers: Doomsday, which leads on to Secret Wars.</p>
 
 <div class="bar">
   <div class="prog"><span id="count">0 of 0 watched</span><div class="track"><div class="fill" id="fill"></div></div></div>
@@ -113,7 +113,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,60px);lin
 
 <div class="tree" id="tree"></div>
 
-<p class="legend">Essential titles come from the official Disney+ countdown and the guides it was compared with. Numbers show release order across the MCU, and Fox-era X-Men titles have none because they sit outside it. The 2026 titles follow my own list, so check Disney+ if one looks out of place. Ticks are saved only in this browser.</p>
+<p class="legend">Essential marks the titles that matter most to the story, based on the Disney+ Doomsday countdown and the guides it was compared with. Numbers show release order across the MCU, and Fox-era X-Men titles have none because they sit outside it. Dates for 2027 titles can change, so check Disney+ before planning around them. Ticks are saved only in this browser.</p>
 </div>
 
 <script>
@@ -206,6 +206,14 @@ var COLS=[
  [56,"Wonder Man",2026,"Series",0,"Hollywood-set story."],
  [57,"Daredevil: Born Again, Season 2",2026,"Series",0,"Street-level story, optional."]]}]}
 ];
+var FINAL={id:"final",c:"var(--bark)",kick:"Final stretch",title:"After the branches",desc:"Doomsday, then what arrives before Secret Wars.",groups:[
+ {name:"Watch next",items:[
+ [59,"Avengers: Doomsday",2026,"Film",1,"The direct lead-in to Secret Wars. Watch it after the branches."],
+ [0,"Your Friendly Neighborhood Spider-Man, Season 1",2025,"Series",0,"Animated alternate-universe Peter. Optional."]]},
+ {name:"Due in 2027",items:[
+ [60,"Your Friendly Neighborhood Spider-Man, Season 2",2027,"Series",0,"Due January 13, 2027 on Disney+. Optional."],
+ [61,"Daredevil: Born Again, Season 3",2027,"Series",0,"Expected March 2027. The final season."],
+ [0,"Marvel Zombies: The Winter Soldier",2027,"Series",0,"Animated special, reported for fall 2027. Optional."]]}]};
 var KEY="mcu-road-to-doomsday";
 var done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){done={}}
@@ -237,8 +245,8 @@ function fork(rev){
   return '<svg class="link" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">'+p+'</svg>';
 }
 var html=LANES.map(function(s){return block(s,"lane")}).join("");
-html+=fork(false)+'<div class="branches">'+COLS.map(function(s){return block(s,"col")}).join("")+'</div>'+fork(true);
-html+='<section class="crown" id="s-crown"><div class="line"></div><div class="crownbox"><small>Where every branch ends</small><h2>Avengers: Doomsday</h2><p>In theaters since December 18, 2026. Robert Downey Jr. returns as Doctor Doom, with the Avengers, the New Avengers, the Fantastic Four and the X-Men on one screen. Secret Wars follows on December 17, 2027.</p></div></section>';
+html+=fork(false)+'<div class="branches">'+COLS.map(function(s){return block(s,"col")}).join("")+'</div>'+fork(true)+block(FINAL,"lane");
+html+='<section class="crown" id="s-crown"><div class="line"></div><div class="crownbox"><small>The finish line</small><h2>Avengers: Secret Wars</h2><p>In theaters December 17, 2027. The finale of the Multiverse Saga.</p></div></section>';
 document.getElementById("tree").innerHTML=html;
 
 var tiles=[].slice.call(document.querySelectorAll(".tile"));
